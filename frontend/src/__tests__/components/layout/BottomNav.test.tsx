@@ -32,7 +32,7 @@ it("mostra as quatro abas do app", () => {
 it.each([
   ["/", "Início"],
   ["/empreendimentos/abc", "Empreend."],
-  ["/obras/abc/almoxarifado", "Empreend."],
+  ["/empreendimentos/obra/abc/almoxarifado", "Empreend."],
   ["/diario/abc", "Diário"],
   ["/bases", "Mais"],
   ["/equipe/novo", "Mais"],

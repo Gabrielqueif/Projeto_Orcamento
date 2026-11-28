@@ -511,7 +511,7 @@ export default function ObraDetalhePage() {
             <p style={{ margin: "8px 0 0", fontSize: 14, color: "#475569" }}>
               <strong className="gp-mono" style={{ fontSize: 22, color: "#001b3d" }}>{totalMateriaisEstoque}</strong> itens de inventário no canteiro
             </p>
-            <Link href={`/obras/${id}/almoxarifado`} className="gp-btn gp-bp" style={{ width: "100%", marginTop: 16 }}>
+            <Link href={`/empreendimentos/obra/${id}/almoxarifado`} className="gp-btn gp-bp" style={{ width: "100%", marginTop: 16 }}>
               <Warehouse size={18} weight="bold" aria-hidden="true" />
               Acessar Almoxarifado & Inventário
             </Link>
@@ -551,7 +551,7 @@ export default function ObraDetalhePage() {
         )}
         {itens.length > 3 && (
           <p style={{ margin: 0, padding: "14px 22px", borderTop: "1px solid #E6EBF2", fontSize: 14, fontWeight: 800 }}>
-            <Link href={`/obras/${id}/planilha`}>Ver todos os {itens.length} insumos →</Link>
+            <Link href={`/empreendimentos/obra/${id}/planilha`}>Ver todos os {itens.length} insumos →</Link>
           </p>
         )}
       </section>

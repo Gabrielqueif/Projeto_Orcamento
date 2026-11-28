@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       { source: "/orcamentos/:path*", destination: "/empreendimentos/:path*", permanent: true },
       { source: "/obras", destination: "/empreendimentos", permanent: true },
       { source: "/obras/novo/:path*", destination: "/empreendimentos/novo", permanent: true },
+      { source: "/obras/:id", destination: "/empreendimentos/obra/:id", permanent: true },
+      { source: "/obras/:id/:path*", destination: "/empreendimentos/obra/:id/:path*", permanent: true },
     ];
   },
 };

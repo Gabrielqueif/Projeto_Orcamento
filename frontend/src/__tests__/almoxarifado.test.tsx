@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
-import AlmoxarifadoPage from "@/app/(dashboard)/obras/[id]/almoxarifado/page";
+import AlmoxarifadoPage from "@/app/(dashboard)/empreendimentos/obra/[id]/almoxarifado/page";
 import "@testing-library/jest-dom";
 
 // Mocks do NextJS router

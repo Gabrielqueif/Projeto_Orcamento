@@ -79,7 +79,7 @@ export function linkAtivo(pathname: string | null, href: string): boolean {
 /** Aba da barra inferior que fica ativa: rotas fora das 4 abas principais caem em "Mais". */
 export function abaAtiva(pathname: string | null, abas: NavLink[] = ABAS_MOBILE): string {
   // Prazos e acompanhamento da obra pertencem ao empreendimento.
-  if (abas === ABAS_MOBILE && (linkAtivo(pathname, "/prazo") || linkAtivo(pathname, "/obras"))) return "/empreendimentos";
+  if (abas === ABAS_MOBILE && (linkAtivo(pathname, "/prazo") || linkAtivo(pathname, "/empreendimentos/obra"))) return "/empreendimentos";
   const principal = abas.slice(0, -1).find((a) => linkAtivo(pathname, a.href));
   return principal ? principal.href : "/mais";
 }

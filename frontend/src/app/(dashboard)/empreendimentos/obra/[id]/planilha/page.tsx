@@ -75,11 +75,11 @@ export default function PlanilhaOrcamentariaPage() {
   return (
     <>
       <PageHeader
-        back={`/obras/${id}`}
+        back={`/empreendimentos/obra/${id}`}
         backLabel="Voltar para a obra"
         crumb={
           <>
-            <Link href="/empreendimentos">Obras</Link> / <Link href={`/obras/${id}`}>{orcamento.nome}</Link> /{" "}
+            <Link href="/empreendimentos">Obras</Link> / <Link href={`/empreendimentos/obra/${id}`}>{orcamento.nome}</Link> /{" "}
             <span aria-current="page" style={{ color: "#001b3d" }}>Planilha</span>
           </>
         }

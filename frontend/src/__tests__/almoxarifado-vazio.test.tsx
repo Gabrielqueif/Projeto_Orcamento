@@ -34,7 +34,7 @@ jest.mock("@/lib/api/almoxarifado", () => ({
   deletarLocacao: jest.fn(),
 }));
 
-import AlmoxarifadoPage from "@/app/(dashboard)/obras/[id]/almoxarifado/page";
+import AlmoxarifadoPage from "@/app/(dashboard)/empreendimentos/obra/[id]/almoxarifado/page";
 import { criarInsumo, registrarLocacao } from "@/lib/api/almoxarifado";
 
 it("não cria dados fictícios e importa os insumos do orçamento zerados", async () => {

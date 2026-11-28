@@ -85,7 +85,7 @@ export default function EquipeCanteiroPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <PageHeader title="Equipe do canteiro" back={`/obras/${id}`} backLabel="Obra" crumb="Obras / Equipe do canteiro" />
+      <PageHeader title="Equipe do canteiro" back={`/empreendimentos/obra/${id}`} backLabel="Obra" crumb="Obras / Equipe do canteiro" />
       <ObraTabs id={id} atual="canteiro" />
       {erro && <p role="alert">{erro}</p>}
 
