@@ -1,11 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Calendar, Info } from "@phosphor-icons/react";
 import { getEtapas, updateEtapa, type Etapa } from "@/lib/api/orcamentos";
 import { useToast } from "@/components/common/toast";
 import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
+
+// Altura única das linhas: a tabela de prazos e as linhas do Gantt precisam ficar alinhadas.
+// Cabe o nome em até 2 linhas, data de início/fim e espaçamento.
+const ALTURA_LINHA = 120;
+// Largura mínima do Gantt (px); usada no layout e para decidir se o nome cabe dentro da barra.
+const GANTT_MIN_PX = 600;
+// Estimativa de largura de cada caractere do nome da etapa (12px, peso 800), com folga.
+const LARGURA_CARACTERE_PX = 7.5;
+const PADDING_BARRA_PX = 20;
+// Nome da etapa em até 2 linhas com reticências, sem cortar o texto em uma linha só.
+const NOME_ETAPA: CSSProperties = {
+  display: "-webkit-box",
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: "vertical",
+  overflow: "hidden",
+  margin: 0,
+  fontSize: 15,
+  fontWeight: 800,
+  lineHeight: 1.25,
+  overflowWrap: "anywhere",
+};
 
 /** Cronograma de prazos do empreendimento: datas por etapa e Gantt. Usado na aba Cronograma e em /prazo/[id]. */
 export function CronogramaPrazosView({ orcamentoId: id }: { orcamentoId: string }) {
@@ -124,7 +145,7 @@ export function CronogramaPrazosView({ orcamentoId: id }: { orcamentoId: string 
                       <span className="gp-4c-prn gp-mono" data-ok={ok ? "" : undefined} aria-hidden="true">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <h3 title={etapa.nome}>{etapa.nome}</h3>
+                      <h3 title={etapa.nome} style={NOME_ETAPA}>{etapa.nome}</h3>
                       <span className={`gp-bg ${ok ? "gp-te" : "gp-wa"}`}>{ok ? `${dias} ${dias === 1 ? "dia" : "dias"}` : "Sem datas"}</span>
                     </div>
                     <div className="gp-4c-prd">
@@ -145,14 +166,14 @@ export function CronogramaPrazosView({ orcamentoId: id }: { orcamentoId: string 
 
           <div className="gp-only-d">
             <div className="gp-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden" }}>
-              <section aria-labelledby="h-dp" style={{ flex: "1 1 380px", maxWidth: 460, borderRight: "1px solid #E6EBF2" }}>
+              <section aria-labelledby="h-dp" style={{ flex: "1 1 380px", maxWidth: 500, borderRight: "1px solid #E6EBF2" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, height: 53, padding: "0 22px", background: "#F8FAFC", borderBottom: "1px solid #E6EBF2" }}>
                   <Calendar size={18} weight="bold" aria-hidden="true" />
                   <h2 id="h-dp" className="gp-h2" style={{ fontSize: 15 }}>Definição de prazos</h2>
                 </div>
                 {etapas.map((etapa) => (
-                  <div key={etapa.id} style={{ height: 96, boxSizing: "border-box", padding: "10px 22px", borderBottom: "1px solid #E6EBF2", display: "flex", flexDirection: "column", justifyContent: "center", gap: 8 }}>
-                    <h3 title={etapa.nome} style={{ margin: 0, fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{etapa.nome}</h3>
+                  <div key={etapa.id} style={{ height: ALTURA_LINHA, boxSizing: "border-box", padding: "8px 18px", borderBottom: "1px solid #E6EBF2", display: "flex", flexDirection: "column", justifyContent: "center", gap: 8 }}>
+                    <h3 title={etapa.nome} style={NOME_ETAPA}>{etapa.nome}</h3>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
                       <div className="gp-fld" style={{ gap: 2 }}>
                         <label htmlFor={`ini-${etapa.id}`} className="gp-hint">Início</label>
@@ -168,7 +189,7 @@ export function CronogramaPrazosView({ orcamentoId: id }: { orcamentoId: string 
               </section>
 
               <section aria-label="Gráfico de Gantt" style={{ flex: "999 1 420px", minWidth: 0, overflowX: "auto", background: "#F8FAFC" }}>
-                <div style={{ minWidth: 600 }}>
+                <div style={{ minWidth: GANTT_MIN_PX }}>
                   <div style={{ position: "relative", height: 53, boxSizing: "border-box", background: "#fff", borderBottom: "1px solid #E6EBF2", ...grade }}>
                     <div className="gp-mono" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 16px", fontSize: 12, color: "#475569" }}>
                       <span>{fmt(escalaMinima)}</span><span>{fmt(escalaMaxima)}</span>
@@ -177,20 +198,27 @@ export function CronogramaPrazosView({ orcamentoId: id }: { orcamentoId: string 
                   <div style={{ position: "relative", ...grade }}>
                     {etapas.map((etapa) => {
                       if (!etapa.data_inicio || !etapa.data_fim) {
-                        return <div key={etapa.id} style={{ height: 96, boxSizing: "border-box", borderBottom: "1px dashed #CBD5E1", display: "flex", alignItems: "center", padding: "0 22px", fontSize: 13, color: "#475569" }}>Aguardando definição de datas</div>;
+                        return <div key={etapa.id} style={{ height: ALTURA_LINHA, boxSizing: "border-box", borderBottom: "1px dashed #CBD5E1", display: "flex", alignItems: "center", padding: "0 22px", fontSize: 13, color: "#475569" }}>Aguardando definição de datas</div>;
                       }
                       const inicioMs = new Date(etapa.data_inicio).getTime();
                       const fimMs = new Date(etapa.data_fim).getTime();
                       const left = ((inicioMs - escalaMinima) / duracaoTotalMs) * 100;
                       const width = Math.max(((fimMs - inicioMs) / duracaoTotalMs) * 100, 1); // ao menos 1% para ficar visível
+                      // Barra estreita demais para o nome: o nome vai à direita da barra, sem cortar
+                      const nomeCabeNaBarra = (width / 100) * GANTT_MIN_PX >= etapa.nome.length * LARGURA_CARACTERE_PX + PADDING_BARRA_PX;
                       return (
-                        <div key={etapa.id} style={{ position: "relative", height: 96, boxSizing: "border-box", borderBottom: "1px dashed #CBD5E1" }}>
+                        <div key={etapa.id} style={{ position: "relative", height: ALTURA_LINHA, boxSizing: "border-box", borderBottom: "1px dashed #CBD5E1" }}>
                           <div
                             title={`${etapa.nome}: ${fmt(inicioMs)} até ${fmt(fimMs)}`}
                             style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", left: `${left}%`, width: `${width}%`, height: 32, borderRadius: 10, background: "#00a3b1", color: "#001b3d", display: "flex", alignItems: "center", padding: "0 10px", fontSize: 12, fontWeight: 800, boxSizing: "border-box", overflow: "hidden", whiteSpace: "nowrap" }}
                           >
-                            {etapa.nome}
+                            {nomeCabeNaBarra ? etapa.nome : null}
                           </div>
+                          {!nomeCabeNaBarra && (
+                            <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", left: `calc(${left + width}% + 8px)`, whiteSpace: "nowrap", fontSize: 12, fontWeight: 800, color: "#001b3d" }}>
+                              {etapa.nome}
+                            </span>
+                          )}
                         </div>
                       );
                     })}

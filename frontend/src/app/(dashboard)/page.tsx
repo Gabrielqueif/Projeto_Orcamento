@@ -215,7 +215,7 @@ export default function DashboardPage() {
               const pct = ultimoValor(serie.valores);
               return (
                 <li key={serie.obra_id}>
-                  <Link href={`/obras/${obra?.orcamento_id || serie.obra_id}`} className="gp-4a-carr-card">
+                  <Link href={`/empreendimentos/obra/${obra?.orcamento_id || serie.obra_id}`} className="gp-4a-carr-card">
                     <span className="gp-4a-carr-top">
                       <span aria-hidden="true" className="gp-4a-tile" style={{ background: situacao?.tile ?? '#EDF1F6', color: situacao?.cor ?? '#001b3d' }}>
                         {sigla(serie.nome)}

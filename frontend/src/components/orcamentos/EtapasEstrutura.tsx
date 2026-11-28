@@ -260,7 +260,7 @@ export function EtapasEstrutura({
             {painelAberto ? <CaretDown size={14} weight="bold" /> : <CaretRight size={14} weight="bold" />}
           </span>
           <span>
-            <span id="h-estrutura" className="block gp-h2" style={{ fontSize: 16 }}>Estrutura de etapas</span>
+            <span id="h-estrutura" className="block gp-h2" style={{ fontSize: 16 }}>Estrutura Analitica do Projeto</span>
             {painelAberto && (
               <span className="block gp-ms" style={{ fontWeight: 400 }}>
                 Organize em pastas de até {MAX_NIVEL_ETAPAS} níveis: Etapa 1, Etapa 1.1 e Etapa 1.1.1. Arraste para reordenar ou soltar no meio de outra pasta para aninhar.
