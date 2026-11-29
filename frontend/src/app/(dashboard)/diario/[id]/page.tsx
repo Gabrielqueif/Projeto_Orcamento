@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Cloud, CloudRain, Plus, Sun, User, Warning } from "@phosphor-icons/react";
+import { Plus, User, Warning } from "@phosphor-icons/react";
 import { DiarioFormModal } from "@/components/diario/DiarioFormModal";
+import { CLIMAS, STATUS_ESTILO, formatarData, parseData } from "@/components/diario/diarioUi";
 import { useToast } from "@/components/common/toast";
 import {
   alterarStatusDiario,
   excluirDiario,
   getDiarios,
-  type Clima,
   type Diario,
   type DiarioListagem,
   type StatusDiario,
@@ -21,36 +21,12 @@ import { DetailHeaderSkeleton, ListItemSkeleton } from "@/components/common/skel
 
 type FiltroStatus = "TODOS" | StatusDiario;
 
-const CLIMAS: Record<Clima, { rotulo: string; Icone: typeof Sun }> = {
-  SOL: { rotulo: "Sol", Icone: Sun },
-  NUBLADO: { rotulo: "Nublado", Icone: Cloud },
-  CHUVA: { rotulo: "Chuva", Icone: CloudRain },
-};
-
-const STATUS_ESTILO: Record<StatusDiario, { rotulo: string; classe: string }> = {
-  RASCUNHO: { rotulo: "Rascunho", classe: "gp-ne" },
-  ENVIADO: { rotulo: "Enviado", classe: "gp-te" },
-  APROVADO: { rotulo: "Aprovado", classe: "gp-ok" },
-};
-
 const FILTROS: [FiltroStatus, string][] = [
   ["TODOS", "Todos"],
   ["RASCUNHO", "Rascunhos"],
   ["ENVIADO", "Enviados"],
   ["APROVADO", "Aprovados"],
 ];
-
-function parseData(iso: string): Date {
-  const [ano, mes, dia] = iso.split("-").map(Number);
-  return new Date(ano, mes - 1, dia);
-}
-
-function formatarData(iso: string): string {
-  return parseData(iso)
-    .toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })
-    .replace(".", "")
-    .toUpperCase();
-}
 
 function diaDaSemana(iso: string): string {
   return parseData(iso).toLocaleDateString("pt-BR", { weekday: "long" });
