@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Plus, DownloadSimple, MagnifyingGlass, Trash } from "@phosphor-icons/react";
 import { getOrcamentos, getOrcamentoStats, deleteOrcamento, type Orcamento, type OrcamentoStats } from "@/lib/api/orcamentos";
 
-import { STATUS_INFO, STATUS_ORDER, getStatusDisplay, normalizeStatus, type OrcamentoStatus } from "@/lib/orcamentoStatus";
+import { STATUS_INFO, STATUS_ORDER, getStatusDisplay, hrefEmpreendimento, normalizeStatus, type OrcamentoStatus } from "@/lib/orcamentoStatus";
 import { useToast } from "@/components/common/toast";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Fab } from "@/components/layout/Fab";
@@ -96,8 +96,8 @@ export default function OrcamentosPage() {
     }
   };
 
-  const handleRowClick = (id: string) => {
-    router.push(`/empreendimentos/${id}`);
+  const handleRowClick = (o: Orcamento) => {
+    router.push(hrefEmpreendimento(o.id, o.status));
   };
 
   const formatCurrency = (value: number | null | undefined) => {
@@ -264,10 +264,10 @@ export default function OrcamentosPage() {
                   const statusDisplay = getStatusDisplay(o.status);
                   const norm = normalizeStatus(o.status);
                   return (
-                    <tr key={o.id} onClick={() => handleRowClick(o.id)} className="gp-row" style={{ cursor: "pointer" }}>
+                    <tr key={o.id} onClick={() => handleRowClick(o)} className="gp-row" style={{ cursor: "pointer" }}>
                       <th scope="row" data-m="nome" className="gp-td" style={{ padding: "14px 20px", textAlign: "left", fontWeight: 400 }}>
                         <Link
-                          href={`/empreendimentos/${o.id}`}
+                          href={hrefEmpreendimento(o.id, o.status)}
                           onClick={(e) => e.stopPropagation()}
                           style={{ display: "block", fontSize: 15, fontWeight: 800, color: "#001b3d", textDecoration: "none" }}
                         >
