@@ -63,6 +63,11 @@ export function normalizeStatus(raw: string | null | undefined): OrcamentoStatus
   return STATUS_ALIASES[s] ?? null;
 }
 
+/** Rota de entrada do empreendimento: aprovado abre direto na obra; os demais, na planilha. */
+export function hrefEmpreendimento(id: string, status: string | null | undefined): string {
+  return normalizeStatus(status) === "aprovado" ? `/empreendimentos/obra/${id}` : `/empreendimentos/${id}`;
+}
+
 /** Orçamento aprovado tem a planilha fechada: sem edição de itens, etapas, BDI ou status. */
 export function orcamentoEditavel(raw: string | null | undefined): boolean {
   return normalizeStatus(raw) !== "aprovado";
