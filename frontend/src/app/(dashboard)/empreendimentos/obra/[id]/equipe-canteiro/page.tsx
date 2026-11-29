@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ObraTabs } from "@/components/obras/ObraTabs";
 import { QrConvite } from "@/components/canteiro/QrConvite";
+import { EquipeDesignada } from "@/components/canteiro/EquipeDesignada";
 import { useToast } from "@/components/common/toast";
 import {
   criarConvite,
@@ -90,9 +91,9 @@ export default function EquipeCanteiroPage({ params }: { params: Promise<{ id: s
       {erro && <p role="alert">{erro}</p>}
 
       <section className="gp-card" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-        <h2 className="gp-h2" style={{ margin: 0 }}>Convidar</h2>
+        <h2 className="gp-h2" style={{ margin: 0 }}>Acesso ao canteiro</h2>
         <p className="gp-hint" style={{ margin: 0 }}>
-          Gere um link de uso único, válido por 7 dias. Quem abrir entra ou cria conta e passa a registrar o diário desta obra.
+          Para quem vai usar o sistema nesta obra. Gere um link de uso único, válido por 7 dias. Quem abrir entra ou cria conta e passa a registrar o diário desta obra.
         </p>
         <div role="radiogroup" aria-label="Papel" className="gp-seg">
           {(Object.keys(ROTULO) as PapelCanteiro[]).map((p) => (
@@ -111,8 +112,8 @@ export default function EquipeCanteiroPage({ params }: { params: Promise<{ id: s
       </section>
 
       <section className="gp-card" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
-        <h2 className="gp-h2" style={{ margin: 0 }}>Membros</h2>
-        {membros.length === 0 && <p className="gp-hint" style={{ margin: 0 }}>Ninguém vinculado ainda.</p>}
+        <h2 className="gp-h2" style={{ margin: 0 }}>Pessoas com acesso</h2>
+        {membros.length === 0 && <p className="gp-hint" style={{ margin: 0 }}>Ninguém com acesso ao canteiro ainda.</p>}
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
           {membros.map((m) => (
             <li key={m.user_id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -141,6 +142,8 @@ export default function EquipeCanteiroPage({ params }: { params: Promise<{ id: s
           </>
         )}
       </section>
+
+      <EquipeDesignada orcamentoId={id} />
     </>
   );
 }

@@ -17,6 +17,7 @@ import { getEstoqueInsumos, type InsumoAlmoxarifado } from "@/lib/api/almoxarifa
 import { getConsolidadoFinanceiro } from "@/lib/api/financeiro";
 
 import { CurvaSCard } from "@/components/obras/CurvaSCard";
+import { DiarioResumoCard } from "@/components/diario/DiarioResumoCard";
 import { ObraTabs } from "@/components/obras/ObraTabs";
 import { useToast } from "@/components/common/toast";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -251,7 +252,6 @@ export default function ObraDetalhePage() {
         actions={
           // No mobile os atalhos ficam nas abas e no painel de prazo
           <div className="gp-4c-dact">
-            <Link href={`/diario/${id}`} className="gp-btn gp-bs">Registrar diário</Link>
             <Link href={`/prazo/${id}`} className="gp-btn gp-bd">Editar prazos</Link>
           </div>
         }
@@ -516,6 +516,8 @@ export default function ObraDetalhePage() {
               Acessar Almoxarifado & Inventário
             </Link>
           </section>
+
+          <DiarioResumoCard obraId={id} />
         </div>
       </div>
 

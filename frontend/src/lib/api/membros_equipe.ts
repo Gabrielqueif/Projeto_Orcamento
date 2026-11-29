@@ -126,6 +126,7 @@ export async function deleteMembroEquipe(id: string): Promise<void> {
   }
 }
 
+// O backend (AlocacaoRequest) recebe o destino da alocação no campo `equipe_id`; null desaloca.
 export async function alocarMembrosAoOrcamento(
   membroIds: string[],
   orcamentoId: string | null
@@ -134,7 +135,7 @@ export async function alocarMembrosAoOrcamento(
     method: "POST",
     body: JSON.stringify({
       membro_ids: membroIds,
-      orcamento_id: orcamentoId,
+      equipe_id: orcamentoId,
     }),
   });
 

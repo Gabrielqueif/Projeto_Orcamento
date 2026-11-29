@@ -123,7 +123,8 @@ class MembroEquipeResponse(BaseModel):
 
 
 class AlocacaoRequest(BaseModel):
-    equipe_id: str
+    # Destino da alocação (orçamento/obra); null desaloca os membros.
+    equipe_id: Optional[str]
     membro_ids: List[str]
 
 
