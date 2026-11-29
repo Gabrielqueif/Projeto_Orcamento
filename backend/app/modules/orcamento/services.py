@@ -24,6 +24,8 @@ def orcamento_travado(orcamento: Any) -> bool:
 def garantir_editavel(orcamento: Any) -> None:
     if orcamento_travado(orcamento):
         raise ConflitoError("Orçamento aprovado: a planilha está fechada e não pode ser editada.")
+
+
 TIPOS_INSUMO_PROPRIO = {"MATERIAL", "MAO_DE_OBRA", "EQUIPAMENTO", "SERVICO"}
 
 
