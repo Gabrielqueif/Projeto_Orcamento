@@ -76,7 +76,7 @@ it("leva à lista completa do diário", async () => {
 
   render(<DiarioResumoCard obraId="obra-1" />);
 
-  expect(await screen.findByRole("link", { name: "Ver todos" })).toHaveAttribute("href", "/diario/obra-1");
+  expect(await screen.findByRole("link", { name: "Ver todos" })).toHaveAttribute("href", "/empreendimentos/obra/obra-1/diario");
 });
 
 it("mostra o estado de carregamento enquanto busca", () => {

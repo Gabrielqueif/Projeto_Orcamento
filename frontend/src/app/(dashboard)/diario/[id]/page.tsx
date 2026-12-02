@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
+import { ObraTabs } from "@/components/obras/ObraTabs";
 import { Plus, User, Warning } from "@phosphor-icons/react";
 import { DiarioFormModal } from "@/components/diario/DiarioFormModal";
 import { CLIMAS, STATUS_ESTILO, formatarData, parseData } from "@/components/diario/diarioUi";
@@ -40,6 +41,9 @@ function formatarAtualizacao(iso?: string | null): string {
 export default function DiarioObraPage() {
   const params = useParams();
   const obraId = params.id as string;
+  // Na rota da obra (/empreendimentos/obra/[id]/diario) voltar e a trilha ficam dentro da obra.
+  const naObra = !!usePathname()?.startsWith("/empreendimentos/obra/");
+  const raiz = naObra ? `/empreendimentos/obra/${obraId}` : "/diario";
   const { showToast } = useToast();
 
   const [dados, setDados] = useState<DiarioListagem | null>(null);
@@ -112,8 +116,8 @@ export default function DiarioObraPage() {
     return (
       <div role="alert" style={{ padding: 48, textAlign: "center" }}>
         <p style={{ color: "#B91C1C", margin: 0 }}>{erro ?? "Obra não encontrada."}</p>
-        <Link href="/diario" className="gp-btn gp-bs gp-sm" style={{ marginTop: 16 }}>
-          Voltar ao diário
+        <Link href={raiz} className="gp-btn gp-bs gp-sm" style={{ marginTop: 16 }}>
+          {naObra ? "Voltar para a obra" : "Voltar ao diário"}
         </Link>
       </div>
     );
@@ -136,9 +140,15 @@ export default function DiarioObraPage() {
   return (
     <>
       <PageHeader
-        back="/diario"
-        backLabel="Voltar para o diário de obra"
-        crumb={<><Link href="/diario">Diário de obra</Link> / <span aria-current="page" style={{ color: "#001b3d" }}>{obra.nome}</span></>}
+        back={raiz}
+        backLabel={naObra ? "Voltar para a obra" : "Voltar para o diário de obra"}
+        crumb={
+          naObra ? (
+            <><Link href="/empreendimentos">Obras</Link> / <Link href={raiz}>{obra.nome}</Link> / <span aria-current="page" style={{ color: "#001b3d" }}>Diário</span></>
+          ) : (
+            <><Link href="/diario">Diário de obra</Link> / <span aria-current="page" style={{ color: "#001b3d" }}>{obra.nome}</span></>
+          )
+        }
         eyebrow="Registros da obra"
         title={obra.nome}
         subtitle={
@@ -168,6 +178,7 @@ export default function DiarioObraPage() {
           </dl>
         </div>
       </PageHeader>
+      {naObra && <ObraTabs id={obraId} atual="diario" />}
 
       <button type="button" onClick={abrirNovo} className="gp-fab gp-4d-fabb" aria-haspopup="dialog">
         <Plus size={24} weight="bold" aria-hidden="true" />

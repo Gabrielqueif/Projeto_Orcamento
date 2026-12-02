@@ -8,8 +8,8 @@ export function ObraTabs({ id, atual }: { id: string; atual: Aba }) {
     { key: "prazo", label: "Prazo", href: `/empreendimentos/obra/${id}` },
     { key: "planilha", label: "Planilha", href: `/empreendimentos/obra/${id}/planilha` },
     { key: "almoxarifado", label: "Almoxarifado", href: `/empreendimentos/obra/${id}/almoxarifado` },
-    { key: "financeiro", label: "Financeiro", href: `/financeiro/${id}` },
-    { key: "diario", label: "Diário", href: `/diario/${id}` },
+    { key: "financeiro", label: "Financeiro", href: `/empreendimentos/obra/${id}/financeiro` },
+    { key: "diario", label: "Diário", href: `/empreendimentos/obra/${id}/diario` },
     { key: "canteiro", label: "Equipe do canteiro", href: `/empreendimentos/obra/${id}/equipe-canteiro` },
   ];
   return (
