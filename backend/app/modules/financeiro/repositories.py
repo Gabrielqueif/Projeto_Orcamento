@@ -164,19 +164,11 @@ class FinanceiroRepository:
                 return valores
 
             # 1. Busca os IDs dos itens do orçamento
-            res_itens = (
-                self.supabase.table("orcamento_itens")
-                .select("id, quantidade")
-                .eq("orcamento_id", orcamento_id)
-                .execute()
-            )
+            res_itens = self.supabase.table("orcamento_itens").select("id").eq("orcamento_id", orcamento_id).execute()
             if not res_itens.data:
                 return valores
 
-            item_map = {
-                item["id"]: Decimal(str(item.get("quantidade", 1.0))) for item in res_itens.data if "id" in item
-            }
-            item_ids = list(item_map.keys())
+            item_ids = [item["id"] for item in res_itens.data if "id" in item]
             if not item_ids:
                 return valores
 
@@ -191,10 +183,8 @@ class FinanceiroRepository:
                 return valores
 
             for item in res_insumos.data:
-                orc_item_id = item.get("orcamento_item_id")
-                qtd_servico = item_map.get(orc_item_id, Decimal("1.0"))
-                total_insumo = Decimal(str(item.get("total", 0.0)))
-                val_calculado = total_insumo * qtd_servico
+                # `total` já inclui a quantidade do serviço (orcamento/services.py), não multiplicar de novo.
+                val_calculado = Decimal(str(item.get("total") or 0.0))
 
                 tipo = str(item.get("tipo_item", "")).upper()
                 if "MATERIAL" in tipo:

@@ -197,14 +197,14 @@ def test_obter_consolidado_financeiro(client, mock_supabase):
     
     # Valida categorias
     materiais_cat = next(c for c in data["gasto_por_categoria"] if c["categoria"] == "Materiais")
-    assert float(materiais_cat["orcado"]) == 200000.0 # 100000 * 2
+    assert float(materiais_cat["orcado"]) == 100000.0 # total do insumo já inclui a quantidade
     assert float(materiais_cat["realizado"]) == 180000.0
-    assert float(materiais_cat["desvio"]) == -20000.0
+    assert float(materiais_cat["desvio"]) == 80000.0  # 180000 realizado - 100000 orçado
 
 def test_obter_portfolio_consolidado(client, mock_supabase):
     mock_obras_data = [
-        {"id": "obra-1", "escopo": "Residencial Teste", "cliente": "Cliente A", "engenheiro_responsavel_id": "Eng. Silva"},
-        {"id": "obra-2", "escopo": "Comercial Teste", "cliente": "Cliente B", "engenheiro_responsavel_id": "Eng. Souza"}
+        {"id": "obra-1", "escopo": "Residencial Teste", "cliente": "Cliente A", "engenheiro_responsavel_id": "membro-1"},
+        {"id": "obra-2", "escopo": "Comercial Teste", "cliente": "Cliente B", "engenheiro_responsavel_id": "membro-2"}
     ]
 
     class TableMockPortfolio:
@@ -220,6 +220,8 @@ def test_obter_portfolio_consolidado(client, mock_supabase):
             res = MagicMock()
             if self.name == "obras":
                 res.data = mock_obras_data
+            elif self.name == "membros_equipe":
+                res.data = [{"id": "membro-1", "nome": "Eng. Silva"}]
             elif self.name == "orcamentos":
                 res.data = [{"valor_total": 500000.0}]
             elif self.name == "orcamento_itens":
@@ -241,4 +243,6 @@ def test_obter_portfolio_consolidado(client, mock_supabase):
     assert "projetos" in data
     assert len(data["projetos"]) == 2
     assert data["projetos"][0]["nome"] == "Residencial Teste"
+    assert data["projetos"][0]["gestor"] == "Eng. Silva"  # nome, não o id
+    assert data["projetos"][1]["gestor"] == "Engenharia"  # membro sem nome cadastrado
 
