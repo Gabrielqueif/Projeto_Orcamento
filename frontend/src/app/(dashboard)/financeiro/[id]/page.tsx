@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { hojeLocal } from "@/lib/date";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Plus, Trash, X, MagnifyingGlass } from "@phosphor-icons/react";
 import {
@@ -60,6 +60,15 @@ export default function GestaoCustosObraPage() {
   const { showToast } = useToast();
   const params = useParams();
   const obraId = params?.id as string;
+  // Na rota da obra (/empreendimentos/obra/[id]/financeiro) voltar e a trilha ficam dentro da obra.
+  const naObra = !!usePathname()?.startsWith("/empreendimentos/obra/");
+  const raiz = naObra ? `/empreendimentos/obra/${obraId}` : "/financeiro";
+  const crumbObra = (atual: string) =>
+    naObra ? (
+      <><Link href="/empreendimentos">Obras</Link> / <Link href={raiz}>{atual}</Link> / <span aria-current="page" style={{ color: "#001b3d" }}>Financeiro</span></>
+    ) : (
+      <><Link href="/financeiro">Financeiro</Link> / <span aria-current="page" style={{ color: "#001b3d" }}>{atual}</span></>
+    );
 
   const [consolidado, setConsolidado] = useState<ConsolidadoFinanceiro | null>(null);
   const [despesas, setDespesas] = useState<Despesa[]>([]);
@@ -189,9 +198,9 @@ export default function GestaoCustosObraPage() {
     return (
       <>
         <PageHeader
-          back="/financeiro"
-          backLabel="Voltar para o financeiro"
-          crumb={<><Link href="/financeiro">Financeiro</Link> / <span aria-current="page" style={{ color: "#001b3d" }}>Gestão de custos</span></>}
+          back={raiz}
+          backLabel={naObra ? "Voltar para a obra" : "Voltar para o financeiro"}
+          crumb={crumbObra(nomeObra ?? "Gestão de custos")}
           eyebrow="Financeiro da obra"
           title={nomeObra ?? "Detalhamento de Custos da Obra"}
           subtitle="Despesas lançadas e consumo da verba por categoria."
@@ -244,9 +253,9 @@ export default function GestaoCustosObraPage() {
   return (
     <>
       <PageHeader
-        back="/financeiro"
-        backLabel="Voltar para o financeiro"
-        crumb={<><Link href="/financeiro">Financeiro</Link> / <span aria-current="page" style={{ color: "#001b3d" }}>{nomeObra ?? "Gestão de custos"}</span></>}
+        back={raiz}
+        backLabel={naObra ? "Voltar para a obra" : "Voltar para o financeiro"}
+        crumb={crumbObra(nomeObra ?? "Gestão de custos")}
         eyebrow="Financeiro da obra"
         title={nomeObra ?? "Detalhamento de Custos da Obra"}
         subtitle="Despesas lançadas e consumo da verba por categoria."
