@@ -60,6 +60,9 @@ export default async function LoginPage({
                     <input type="checkbox" defaultChecked style={{ width: 20, height: 20, accentColor: '#001b3d' }} />
                     <span>Manter conectado<span className="gp-only-d"> neste computador</span></span>
                 </label>
+                <p style={{ margin: 0, textAlign: 'right', fontSize: 15 }}>
+                    <Link href="/esqueci-senha" style={{ fontWeight: 800, color: '#007a85' }}>Esqueci minha senha</Link>
+                </p>
                 <button formAction={login} className="gp-btn gp-bp" style={{ minHeight: 54, fontSize: 16 }}>
                     Entrar
                 </button>
