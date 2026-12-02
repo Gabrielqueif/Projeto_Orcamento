@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { createClient } from '@/utils/supabase/server'
@@ -45,6 +46,12 @@ const ACCOUNT_TYPES = ['individual', 'company']
 const PASSWORD_MIN_LENGTH = 8
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+const MSG_SENHA_FRACA = `A senha deve ter no mínimo ${PASSWORD_MIN_LENGTH} caracteres, com letras e números.`
+
+function senhaForte(password: string): boolean {
+    return password.length >= PASSWORD_MIN_LENGTH && /[a-zA-Z]/.test(password) && /\d/.test(password)
+}
+
 function validateSignup(formData: FormData): { error: string } | {
     email: string
     password: string
@@ -73,8 +80,8 @@ function validateSignup(formData: FormData): { error: string } | {
     if (email !== confirmEmail) {
         return { error: 'Os e-mails não coincidem.' }
     }
-    if (password.length < PASSWORD_MIN_LENGTH || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
-        return { error: `A senha deve ter no mínimo ${PASSWORD_MIN_LENGTH} caracteres, com letras e números.` }
+    if (!senhaForte(password)) {
+        return { error: MSG_SENHA_FRACA }
     }
     if (password !== confirmPassword) {
         return { error: 'As senhas não coincidem.' }
@@ -141,4 +148,44 @@ export async function logout() {
 
     revalidatePath('/', 'layout')
     redirect('/login')
+}
+
+/** Pede o e-mail de redefinição. A resposta é a mesma exista ou não a conta (não revela cadastros). */
+export async function esqueciSenha(formData: FormData) {
+    const email = String(formData.get('email') ?? '').trim().toLowerCase()
+    if (!EMAIL_REGEX.test(email)) {
+        redirect(`/esqueci-senha?error=${encodeURIComponent('Informe um e-mail válido.')}`)
+    }
+
+    const h = await headers()
+    const origin = h.get('origin') ?? `https://${h.get('x-forwarded-host') ?? h.get('host')}`
+    const supabase = await createClient()
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${origin}/auth/callback?next=/redefinir-senha`,
+    })
+    if (error) console.error('Reset password error:', error)
+
+    redirect(
+        `/login?message=${encodeURIComponent('Se o e-mail estiver cadastrado, enviamos um link para redefinir a senha.')}`
+    )
+}
+
+/** Define a nova senha da sessão aberta pelo link do e-mail (/auth/callback). */
+export async function redefinirSenha(formData: FormData) {
+    const password = String(formData.get('password') ?? '')
+    const confirm = String(formData.get('confirm_password') ?? '')
+    const volta = (msg: string) => redirect(`/redefinir-senha?error=${encodeURIComponent(msg)}`)
+
+    if (!senhaForte(password)) volta(MSG_SENHA_FRACA)
+    if (password !== confirm) volta('As senhas não coincidem.')
+
+    const supabase = await createClient()
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) {
+        console.error('Update password error:', error)
+        volta('Não foi possível redefinir a senha. Peça um novo link e tente de novo.')
+    }
+
+    revalidatePath('/', 'layout')
+    redirect(`/login?message=${encodeURIComponent('Senha redefinida. Entre com a nova senha.')}`)
 }
