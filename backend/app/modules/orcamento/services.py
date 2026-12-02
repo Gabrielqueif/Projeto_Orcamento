@@ -1043,9 +1043,19 @@ class OrcamentoItemService:
             quantidade_pai = float(item.get("quantidade", 1))
             item_id = item.get("id")
 
-            filhos = self.item_repository.buscar_filhos_composicao(codigo, mes, fonte)
+            filhos = self.item_repository.buscar_filhos_composicao_com_fallback(codigo, mes, fonte)
             if not filhos:
+                logger.warning(
+                    f"Composição {codigo} sem analítico em nenhum mês ({fonte}): item ficará sem insumos. "
+                    "Reimporte a planilha SINAPI completa."
+                )
                 return
+
+            codigos_filhos = [f.get("codigo_filho") for f in filhos if f.get("codigo_filho")]
+            # Insumos têm preço em `insumo_precos`; filhos que são composições, em `composicao_estados`.
+            precos_insumos = self.item_repository.buscar_precos_insumos_lote(
+                codigos_filhos, estado, mes, tipo_composicao, fonte
+            )
 
             self.insumo_repository.deletar_por_item(item_id)
 
@@ -1056,7 +1066,9 @@ class OrcamentoItemService:
                 if coef <= 0:
                     continue
 
-                preco_base = self.item_repository.buscar_preco(cod_filho, estado, mes, tipo_composicao, fonte)
+                preco_base = precos_insumos.get(cod_filho)
+                if preco_base is None:
+                    preco_base = self.item_repository.buscar_preco(cod_filho, estado, mes, tipo_composicao, fonte)
 
                 qtd_total = round(coef * quantidade_pai, 6)
                 total = round(qtd_total * preco_base, 2) if preco_base else None
@@ -1077,9 +1089,7 @@ class OrcamentoItemService:
             if batch:
                 self.insumo_repository.criar_batch(batch)
         except Exception as e:
-            import logging
-
-            logging.getLogger(__name__).warning(f"Falha ao explodir insumos: {e}")
+            logger.warning(f"Falha ao explodir insumos: {e}")
 
     def remover_item(self, orcamento_id: str, item_id: str):
         self._garantir_editavel(orcamento_id)

@@ -405,6 +405,46 @@ class ItemRepository:
             precos[codigo] = float(escolhida[estado.lower()])
         return precos
 
+    @staticmethod
+    def _recencia_mes(mes: Optional[str]):
+        partes = (mes or "00/0000").split("/")
+        return (partes[1], partes[0]) if len(partes) == 2 else ("0000", "00")
+
+    def buscar_precos_insumos_lote(
+        self, codigos: List[str], estado: str, mes_referencia: str, tipo_composicao: str, fonte: str = "SINAPI"
+    ) -> Dict[str, float]:
+        """Preço dos insumos (tabela `insumo_precos`) para o estado.
+
+        Usa o mês pedido (aceita vários, separados por vírgula); na falta dele, o mais recente.
+        `buscar_preco` só lê `composicao_estados`, então não serve para insumos.
+        """
+        if not codigos or not estado:
+            return {}
+        try:
+            query = (
+                self.supabase.table(TABELA_INSUMO_PRECOS).select("*").in_("codigo_insumo", codigos).eq("fonte", fonte)
+            )
+            if tipo_composicao:
+                query = query.ilike("tipo_composicao", tipo_composicao)
+            linhas = query.execute().data or []
+        except Exception as e:
+            logger.error(f"[buscar_precos_insumos_lote] Exceção: {e}")
+            return {}
+
+        meses = [m.strip() for m in (mes_referencia or "").split(",") if m.strip()]
+        por_codigo: Dict[str, List[Dict[str, Any]]] = {}
+        for linha in linhas:
+            if linha.get(estado.lower()) is not None:
+                por_codigo.setdefault(linha["codigo_insumo"], []).append(linha)
+
+        precos: Dict[str, float] = {}
+        for codigo, opcoes in por_codigo.items():
+            escolhida = next((o for m in meses for o in opcoes if o.get("mes_referencia") == m), None)
+            if escolhida is None:
+                escolhida = max(opcoes, key=lambda o: self._recencia_mes(o.get("mes_referencia")))
+            precos[codigo] = float(escolhida[estado.lower()])
+        return precos
+
     def upsert_batch_composicao_itens(self, dados: List[Dict[str, Any]]) -> int:
         if not dados:
             return 0
@@ -438,3 +478,32 @@ class ItemRepository:
         except Exception as e:
             logger.error(f"Erro ao buscar filhos de {codigo_pai}: {e}")
             return []
+
+    def buscar_filhos_composicao_com_fallback(
+        self, codigo_pai: str, mes_referencia: str, fonte: str = "SINAPI"
+    ) -> List[Dict[str, Any]]:
+        """Filhos da composição no mês pedido (aceita vários, por vírgula); sem eles, no mês mais recente com analítico."""
+        meses = [m.strip() for m in (mes_referencia or "").split(",") if m.strip()]
+        for mes in meses:
+            filhos = self.buscar_filhos_composicao(codigo_pai, mes, fonte)
+            if filhos:
+                return filhos
+        try:
+            r = (
+                self.supabase.table(TABELA_COMPOSICAO_ITENS)
+                .select("*")
+                .eq("codigo_pai", codigo_pai)
+                .eq("fonte", fonte)
+                .execute()
+            )
+            linhas = r.data or []
+        except Exception as e:
+            logger.error(f"Erro ao buscar filhos de {codigo_pai} em qualquer mês: {e}")
+            return []
+        if not linhas:
+            return []
+        recente = max(self._recencia_mes(linha.get("mes_referencia")) for linha in linhas)
+        logger.warning(
+            f"Analítico de {codigo_pai} não existe em {mes_referencia!r}; usando o mês mais recente ({recente[1]}/{recente[0]})."
+        )
+        return [linha for linha in linhas if self._recencia_mes(linha.get("mes_referencia")) == recente]

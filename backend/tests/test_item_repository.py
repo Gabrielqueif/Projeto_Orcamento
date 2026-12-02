@@ -277,3 +277,64 @@ def test_upsert_batch_composicao_itens_salva_hierarquias(repo, supabase):
 
     # Assert
     assert resultado == 1
+
+
+# ---------------------------------------------------------------------------
+# buscar_filhos_composicao_com_fallback / buscar_precos_insumos_lote
+# ---------------------------------------------------------------------------
+
+def _cadeia(supabase, *respostas):
+    """Cada execute() devolve a próxima resposta da lista."""
+    chain = supabase.table.return_value
+    for metodo in ("select", "eq", "in_", "ilike"):
+        getattr(chain, metodo).return_value = chain
+    chain.execute.side_effect = [MagicMock(data=d) for d in respostas]
+
+
+@pytest.mark.unit
+def test_filhos_fallback_usa_mes_mais_recente_quando_o_pedido_nao_tem_analitico(repo, supabase):
+    antigos = {"codigo_pai": "9", "codigo_filho": "1", "mes_referencia": "11/2025"}
+    recentes = {"codigo_pai": "9", "codigo_filho": "2", "mes_referencia": "01/2026"}
+    _cadeia(supabase, [], [antigos, recentes])  # mês pedido vazio; depois todos os meses
+
+    resultado = repo.buscar_filhos_composicao_com_fallback("9", "02/2026", "SINAPI")
+
+    assert resultado == [recentes]
+
+
+@pytest.mark.unit
+def test_filhos_fallback_aceita_lista_de_meses_e_para_no_primeiro_com_dados(repo, supabase):
+    filho = {"codigo_pai": "9", "codigo_filho": "1", "mes_referencia": "12/2025"}
+    _cadeia(supabase, [], [filho])  # 01/2026 vazio; 12/2025 achou
+
+    assert repo.buscar_filhos_composicao_com_fallback("9", "01/2026, 12/2025", "SINAPI") == [filho]
+
+
+@pytest.mark.unit
+def test_filhos_fallback_sem_analitico_em_nenhum_mes_retorna_vazio(repo, supabase):
+    _cadeia(supabase, [], [])
+
+    assert repo.buscar_filhos_composicao_com_fallback("9", "01/2026", "SINAPI") == []
+
+
+@pytest.mark.unit
+def test_precos_insumos_lote_prefere_mes_pedido_e_cai_no_mais_recente(repo, supabase):
+    linhas = [
+        {"codigo_insumo": "1", "mes_referencia": "01/2026", "ce": 10},
+        {"codigo_insumo": "1", "mes_referencia": "12/2025", "ce": 9},
+        {"codigo_insumo": "2", "mes_referencia": "11/2025", "ce": 5},
+        {"codigo_insumo": "2", "mes_referencia": "12/2025", "ce": 6},
+        {"codigo_insumo": "3", "mes_referencia": "01/2026", "ce": None},
+    ]
+    _cadeia(supabase, linhas)
+
+    precos = repo.buscar_precos_insumos_lote(["1", "2", "3"], "CE", "12/2025", "Sem Desoneração")
+
+    assert precos == {"1": 9.0, "2": 6.0}  # "3" sem preço na UF fica de fora
+
+
+@pytest.mark.unit
+def test_precos_insumos_lote_vazio_ou_excecao_retorna_vazio(repo, supabase):
+    assert repo.buscar_precos_insumos_lote([], "ce", "01/2026", "Sem Desoneração") == {}
+    supabase.table.return_value.select.side_effect = RuntimeError("Erro")
+    assert repo.buscar_precos_insumos_lote(["1"], "ce", "01/2026", "Sem Desoneração") == {}

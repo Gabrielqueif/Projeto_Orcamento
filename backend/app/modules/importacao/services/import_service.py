@@ -53,6 +53,12 @@ def process_import_file(file_content: bytes, repository: ItemRepository, source_
         first_sheet = abas_precos[0] if abas_precos else parser.sheet_names[0]
         metadata = extract_metadata(file_content, sheet_name_hint=first_sheet, source_type=source_type)
 
+        if metadata.mes_referencia == "UNKNOWN":
+            raise ValueError(
+                "Não foi possível ler o mês de referência da planilha (esperado na célula B3 da primeira aba de dados). "
+                "Nada foi gravado."
+            )
+
         logger.info(
             "Processando arquivo SINAPI — abas: %s, metadados: %s",
             abas_precos,
@@ -102,12 +108,21 @@ def process_import_file(file_content: bytes, repository: ItemRepository, source_
                 f"{extraidos} registros lidos da planilha, mas nenhum foi gravado no banco. Veja os logs do servidor."
             )
 
+        avisos: List[str] = []
+        if not q_analitico:
+            avisos.append(
+                "Nenhuma composição analítica foi gravada: sem ela não há Curva ABC nem insumos nos itens. "
+                "Importe a planilha completa (com a aba 'Analítico')."
+            )
+            logger.warning(avisos[-1])
+
         return {
             "status": "sucesso",
             "imported_items": q_comp,
             "imported_prices": q_est,
             "imported_analitico": q_analitico,
             "imported_insumo_prices": q_insumos,
+            "avisos": avisos,
             "metadata": metadata.model_dump(),  # Pydantic v2 usa model_dump()
         }
 

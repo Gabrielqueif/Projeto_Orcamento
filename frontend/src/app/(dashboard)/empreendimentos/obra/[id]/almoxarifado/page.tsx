@@ -16,6 +16,7 @@ import {
 import {
   getOrcamento,
   getItens,
+  getOrcamentoCurvaABC,
   type Orcamento,
   type OrcamentoItem,
 } from "@/lib/api/orcamentos";
@@ -114,21 +115,29 @@ export default function AlmoxarifadoPage() {
     return "ESTRUTURA";
   };
 
-  // Cria os insumos do orçamento com estoque zerado: o usuário informa o saldo real depois.
+  // Cria os insumos do orçamento (Curva ABC: um por código, com preço médio) com estoque zerado:
+  // o usuário informa o saldo real depois.
   const handleImportarInsumosDoOrcamento = async () => {
     setImportando(true);
     setImportError(null);
     try {
+      const { insumos: doOrcamento } = await getOrcamentoCurvaABC(id);
+      if (doOrcamento.length === 0) {
+        setImportError(
+          "O orçamento ainda não tem insumos detalhados (falta a base SINAPI analítica). Reimporte a planilha SINAPI completa e adicione os serviços de novo."
+        );
+        return;
+      }
       const criados = await Promise.all(
-        itens.map((item) =>
+        doOrcamento.map((ins) =>
           criarInsumo(id, {
-            codigo_insumo: item.codigo_composicao,
-            descricao: item.descricao,
-            categoria: categoriaPorDescricao(item.descricao),
+            codigo_insumo: ins.codigo_insumo,
+            descricao: ins.descricao,
+            categoria: categoriaPorDescricao(ins.descricao),
             quantidade_atual: 0,
             quantidade_minima: 0,
-            unidade: item.unidade,
-            preco_unitario: item.preco_unitario || 0,
+            unidade: ins.unidade,
+            preco_unitario: ins.quantidade > 0 ? Math.round((ins.total / ins.quantidade) * 100) / 100 : 0,
           })
         )
       );
