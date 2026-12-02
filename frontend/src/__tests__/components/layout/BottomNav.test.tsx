@@ -33,6 +33,8 @@ it.each([
   ["/", "Início"],
   ["/empreendimentos/abc", "Empreend."],
   ["/empreendimentos/obra/abc/almoxarifado", "Empreend."],
+  ["/empreendimentos/obra/abc/diario", "Empreend."],
+  ["/empreendimentos/obra/abc/financeiro", "Empreend."],
   ["/diario/abc", "Diário"],
   ["/bases", "Mais"],
   ["/equipe/novo", "Mais"],

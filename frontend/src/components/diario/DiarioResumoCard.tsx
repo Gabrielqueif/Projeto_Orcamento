@@ -117,7 +117,7 @@ export function DiarioResumoCard({ obraId }: { obraId: string }) {
 
       {!carregando && dados && (
         <p style={{ margin: "14px 0 0", fontSize: 14, fontWeight: 800 }}>
-          <Link href={`/diario/${obraId}`}>Ver todos</Link>
+          <Link href={`/empreendimentos/obra/${obraId}/diario`}>Ver todos</Link>
         </p>
       )}
 
