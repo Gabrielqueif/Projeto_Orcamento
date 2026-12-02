@@ -1,4 +1,7 @@
+from decimal import Decimal
 from unittest.mock import MagicMock
+
+import pytest
 
 
 def test_criar_despesa_sucesso(client, mock_supabase):
@@ -163,7 +166,7 @@ def test_obter_consolidado_financeiro(client, mock_supabase):
             if self.name == "obras":
                 mock_res.data = [{"id": obra_id, "orcamento_id": orcamento_id}]
             elif self.name == "orcamentos":
-                mock_res.data = [{"valor_total": 250000.0}]
+                mock_res.data = [{"valor_total": 180000.0}]
             elif self.name == "orcamento_itens":
                 mock_res.data = [{"id": "item-1", "quantidade": 2.0}, {"id": "item-2", "quantidade": 1.0}]
             elif self.name == "orcamento_item_insumo":
@@ -190,16 +193,16 @@ def test_obter_consolidado_financeiro(client, mock_supabase):
 
     assert response.status_code == 200
     data = response.json()
-    assert float(data["total_orcado"]) == 250000.0
+    assert float(data["total_orcado"]) == 180000.0
     assert float(data["total_realizado"]) == 225000.0 # 180000 + 45000
-    assert float(data["saldo_restante"]) == 250000.0 - 225000.0
-    assert data["desvio_percentual"] == -10.0 # (225000 - 250000)/250000 * 100
+    assert float(data["saldo_restante"]) == 180000.0 - 225000.0
+    assert data["desvio_percentual"] == 25.0 # (225000 - 180000)/180000 * 100
     
     # Valida categorias
     materiais_cat = next(c for c in data["gasto_por_categoria"] if c["categoria"] == "Materiais")
-    assert float(materiais_cat["orcado"]) == 100000.0 # total do insumo já inclui a quantidade
+    assert float(materiais_cat["orcado"]) == pytest.approx(120000.0) # 100000 de insumo escalado pelo BDI (180000/150000)
     assert float(materiais_cat["realizado"]) == 180000.0
-    assert float(materiais_cat["desvio"]) == 80000.0  # 180000 realizado - 100000 orçado
+    assert float(materiais_cat["desvio"]) == pytest.approx(60000.0)  # 180000 realizado - 120000 orçado
 
 def test_obter_portfolio_consolidado(client, mock_supabase):
     mock_obras_data = [
@@ -261,3 +264,25 @@ def test_schemas_serializam_valores_como_numero():
     dados = consolidado.model_dump(mode="json")
     assert dados["total_realizado"] == 150.5
     assert isinstance(dados["total_realizado"], float)
+
+
+def test_planejado_por_categoria_soma_o_total_orcado_com_bdi():
+    from unittest.mock import MagicMock
+
+    from app.modules.financeiro.services import FinanceiroService
+
+    repo = MagicMock()
+    repo.obter_orcamento_id_da_obra.return_value = "orc-1"
+    repo.obter_valor_total_planejado.return_value = Decimal("1260.00")  # com BDI
+    repo.obter_planejado_por_categoria.return_value = {
+        "Materiais": Decimal("600.00"),
+        "Mão de Obra": Decimal("400.00"),
+    }  # sem BDI, soma 1000
+    repo.obter_gastos_reais_por_categoria.return_value = {}
+
+    res = FinanceiroService(repo).obter_consolidado_financeiro("obra-1")
+
+    orcado = {c["categoria"]: c["orcado"] for c in res["gasto_por_categoria"]}
+    assert orcado["Materiais"] == pytest.approx(756.0)
+    assert orcado["Mão de Obra"] == pytest.approx(504.0)
+    assert sum(orcado.values()) == pytest.approx(res["total_orcado"])

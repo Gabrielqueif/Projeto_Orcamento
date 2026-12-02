@@ -49,6 +49,12 @@ class FinanceiroService:
                 else:
                     planejado_categorias["Outros"] += valor
 
+            # O total do orçamento tem BDI e os insumos não: escala as categorias para que somem o total orçado.
+            soma_categorias = sum(planejado_categorias.values(), Decimal("0.0"))
+            if soma_categorias > Decimal("0.0") and total_orcado > Decimal("0.0"):
+                fator = total_orcado / soma_categorias
+                planejado_categorias = {cat: valor * fator for cat, valor in planejado_categorias.items()}
+
         # 2. Obter gastos reais por categoria
         realizado_categorias = self.repository.obter_gastos_reais_por_categoria(obra_id)
 
