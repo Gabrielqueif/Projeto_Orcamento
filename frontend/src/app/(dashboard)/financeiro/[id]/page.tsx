@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { hojeLocal } from "@/lib/date";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Plus, Trash, X, MagnifyingGlass } from "@phosphor-icons/react";
@@ -87,7 +88,7 @@ export default function GestaoCustosObraPage() {
     valor: 0,
     categoria: "Materiais",
     status: "EM_ANALISE",
-    data_competencia: new Date().toISOString().split("T")[0],
+    data_competencia: hojeLocal(),
     responsavel: "",
     origem: "MANUAL",
   });
@@ -132,7 +133,7 @@ export default function GestaoCustosObraPage() {
         valor: 0,
         categoria: "Materiais",
         status: "EM_ANALISE",
-        data_competencia: new Date().toISOString().split("T")[0],
+        data_competencia: hojeLocal(),
         responsavel: "",
         origem: "MANUAL",
       });

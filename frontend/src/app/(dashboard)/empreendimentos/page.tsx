@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { parseData } from "@/lib/date";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, DownloadSimple, MagnifyingGlass, Trash } from "@phosphor-icons/react";
@@ -108,7 +109,7 @@ export default function OrcamentosPage() {
   const formatDate = (dateStr: string | undefined) => {
     if (!dateStr) return "—";
     try {
-      const date = new Date(dateStr);
+      const date = parseData(dateStr);
       return date.toLocaleDateString("pt-BR", { day: '2-digit', month: 'short', year: 'numeric' });
     } catch {
       return dateStr;

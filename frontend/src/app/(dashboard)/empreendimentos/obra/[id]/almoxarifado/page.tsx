@@ -1,6 +1,7 @@
 "use client";
 
 import { ObraTabs } from "@/components/obras/ObraTabs";
+import { parseData } from "@/lib/date";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -601,7 +602,7 @@ export default function AlmoxarifadoPage() {
                         </th>
                         <td className="gp-td" data-label="Fornecedor">{eq.locadora}</td>
                         <td className="gp-td" data-label="Responsável" style={{ color: "#475569" }}>{eq.responsavel || "—"}</td>
-                        <td className="gp-td" data-label="Devolução">{new Date(eq.devolucao_prevista).toLocaleDateString("pt-BR")}</td>
+                        <td className="gp-td" data-label="Devolução">{parseData(eq.devolucao_prevista).toLocaleDateString("pt-BR")}</td>
                         <td className="gp-td" data-label="Situação">
                           <button
                             type="button"

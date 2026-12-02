@@ -1,11 +1,11 @@
 import logging
-from datetime import date
 from decimal import Decimal
 from typing import Any, Dict, List
 
 from app.modules.almoxarifado.repositories import AlmoxarifadoRepository
 from app.modules.almoxarifado.schemas import InsumoCreate, LocacaoCreate, MovimentacaoCreate
 from core.exceptions import NaoEncontradoError
+from core.tempo import hoje
 
 logger = logging.getLogger("projeto_orcamento")
 
@@ -74,7 +74,7 @@ class AlmoxarifadoService:
                         "valor": float(valor_desp),
                         "categoria": "Materiais",
                         "status": "APROVADO",
-                        "data_competencia": str(date.today()),
+                        "data_competencia": str(hoje()),
                         "responsavel": schema.responsavel or "Almoxarife",
                         "origem": "ALMOXARIFADO",
                         "insumo_id": insumo_id,
@@ -109,7 +109,7 @@ class AlmoxarifadoService:
                 "valor": 0.0,  # Preenchido depois pelo financeiro
                 "categoria": "Equipamentos",
                 "status": "EM_ANALISE",
-                "data_competencia": str(date.today()),
+                "data_competencia": str(hoje()),
                 "responsavel": schema.responsavel or "Engenharia",
                 "origem": "ALMOXARIFADO",
                 "locacao_id": locacao["id"],
