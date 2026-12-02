@@ -1,5 +1,4 @@
 from datetime import date, datetime
-from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
@@ -7,7 +6,7 @@ from pydantic import BaseModel, Field
 
 class DespesaBase(BaseModel):
     descricao: str = Field(..., min_length=3, max_length=255)
-    valor: Decimal = Field(..., ge=0)
+    valor: float = Field(..., ge=0)
     categoria: str = Field(..., pattern="^(Materiais|Mão de Obra|Equipamentos|Administrativo|Outros)$")
     status: str = Field("EM_ANALISE", pattern="^(EM_ANALISE|APROVADO|PAGO|RECUSADO)$")
     data_competencia: date
@@ -34,16 +33,16 @@ class DespesaResponse(DespesaBase):
 
 class CategoriaGasto(BaseModel):
     categoria: str
-    orcado: Decimal
-    realizado: Decimal
-    desvio: Decimal
+    orcado: float
+    realizado: float
+    desvio: float
     desvio_percentual: float
 
 
 class ConsolidadoFinanceiro(BaseModel):
-    total_orcado: Decimal
-    total_realizado: Decimal
-    saldo_restante: Decimal
+    total_orcado: float
+    total_realizado: float
+    saldo_restante: float
     desvio_percentual: float
     gasto_por_categoria: List[CategoriaGasto]
 

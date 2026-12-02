@@ -237,7 +237,7 @@ export default function GestaoCustosObraPage() {
   const { total_orcado, total_realizado, saldo_restante, desvio_percentual, gasto_por_categoria } = consolidado;
 
   const percentualUtilizado = total_orcado > 0 ? Math.round((total_realizado / total_orcado) * 100) : 0;
-  const somaFiltradas = despesasFiltradas.reduce((a, d) => a + d.valor, 0);
+  const somaFiltradas = despesasFiltradas.reduce((a, d) => a + Number(d.valor), 0);
   const CATEGORIAS = ["Materiais", "Mão de Obra", "Equipamentos", "Administrativo", "Outros"];
 
   return (
