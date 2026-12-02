@@ -101,6 +101,13 @@ class FinanceiroService:
             query = query.eq("user_id", user_id)
         obras = query.execute().data or []
 
+        # engenheiro_responsavel_id guarda o id do membro; a tela mostra o nome.
+        ids_gestores = list({o["engenheiro_responsavel_id"] for o in obras if o.get("engenheiro_responsavel_id")})
+        nomes_gestores: Dict[str, str] = {}
+        if ids_gestores:
+            res = self.repository.supabase.table("membros_equipe").select("id, nome").in_("id", ids_gestores).execute()
+            nomes_gestores = {m["id"]: m["nome"] for m in (res.data or []) if m.get("nome")}
+
         total_orcado_global = Decimal("0.0")
         total_realizado_global = Decimal("0.0")
 
@@ -119,7 +126,7 @@ class FinanceiroService:
         for obra in obras:
             obra_id = obra.get("id")
             nome_obra = obra.get("escopo") or f"Obra {obra.get('cliente', '')}"
-            gestor = obra.get("engenheiro_responsavel_id") or "Engenharia"
+            gestor = nomes_gestores.get(obra.get("engenheiro_responsavel_id"), "Engenharia")
             # A tela de detalhe da obra (/obras/[id]) é endereçada pelo orçamento de origem.
             href_obra = f"/obras/{obra.get('orcamento_id') or obra_id}"
 
