@@ -242,3 +242,18 @@ def test_obter_portfolio_consolidado(client, mock_supabase):
     assert len(data["projetos"]) == 2
     assert data["projetos"][0]["nome"] == "Residencial Teste"
 
+
+
+def test_schemas_serializam_valores_como_numero():
+    from app.modules.financeiro.schemas import ConsolidadoFinanceiro
+
+    consolidado = ConsolidadoFinanceiro(
+        total_orcado=100,
+        total_realizado="150.50",
+        saldo_restante=-50.5,
+        desvio_percentual=50.5,
+        gasto_por_categoria=[],
+    )
+    dados = consolidado.model_dump(mode="json")
+    assert dados["total_realizado"] == 150.5
+    assert isinstance(dados["total_realizado"], float)
