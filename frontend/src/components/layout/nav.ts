@@ -6,7 +6,6 @@ import {
   UploadSimple,
   Notebook,
   ChartBar,
-  Folder,
   SquaresFour,
   Bell,
   Toolbox,
@@ -67,7 +66,6 @@ export function atalhosGestao(isAdmin: boolean): NavLink[] {
     { href: "/bases", icon: Database, label: "Bases de dados" },
     { href: "/financeiro", icon: ChartBar, label: "Financeiro" },
     { href: "/equipe", icon: Users, label: "Equipe" },
-    { href: "/docs", icon: Folder, label: "Documentos" },
     ...(isAdmin ? [{ href: "/admin/sinapi", icon: UploadSimple, label: "Importação" }] : []),
   ];
 }

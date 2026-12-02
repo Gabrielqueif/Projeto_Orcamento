@@ -33,7 +33,8 @@ it("mostra o perfil e os atalhos de gestão", () => {
   expect(screen.getByRole("link", { name: /bases de dados/i })).toHaveAttribute("href", "/bases");
   expect(screen.getByRole("link", { name: /financeiro/i })).toHaveAttribute("href", "/financeiro");
   expect(screen.getByRole("link", { name: /equipe/i })).toHaveAttribute("href", "/equipe");
-  expect(screen.getByRole("link", { name: /documentos/i })).toHaveAttribute("href", "/docs");
+  // Documentos ainda não existe: sem atalho até a funcionalidade ser construída.
+  expect(screen.queryByRole("link", { name: /documentos/i })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: /suporte/i })).toHaveAttribute("href", "mailto:suporte@gpobras.com.br");
 });
 
