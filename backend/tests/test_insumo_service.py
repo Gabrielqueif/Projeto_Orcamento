@@ -188,7 +188,8 @@ def test_explodir_insumos_com_filhos_cria_batch(
             "unidade_filho": "M3",
         }
     ]
-    item_repo_mock.buscar_filhos_composicao.return_value = filhos
+    item_repo_mock.buscar_filhos_composicao_com_fallback.return_value = filhos
+    item_repo_mock.buscar_precos_insumos_lote.return_value = {}
     item_repo_mock.buscar_preco.return_value = 10.0
     insumo_repo_mock.deletar_por_item.return_value = None
     insumo_repo_mock.criar_batch.return_value = 1
@@ -216,7 +217,7 @@ def test_explodir_insumos_sem_filhos_nao_chama_batch(
     # Arrange
     item = {"id": "item-1", "codigo_composicao": "0000", "quantidade": 1.0}
     orcamento = {"base_referencia": "12/2025", "tipo_composicao": "Sem Desoneração"}
-    item_repo_mock.buscar_filhos_composicao.return_value = []
+    item_repo_mock.buscar_filhos_composicao_com_fallback.return_value = []
 
     # Act
     orcamento_item_service_com_insumo._explodir_insumos(item, orcamento, "SINAPI", "sp")
@@ -236,10 +237,53 @@ def test_explodir_insumos_falha_silenciosa(
     # Arrange
     item = {"id": "item-1", "codigo_composicao": "9999", "quantidade": 1.0}
     orcamento = {"base_referencia": "12/2025", "tipo_composicao": "Sem Desoneração"}
-    item_repo_mock.buscar_filhos_composicao.side_effect = RuntimeError("Erro de rede")
+    item_repo_mock.buscar_filhos_composicao_com_fallback.side_effect = RuntimeError("Erro de rede")
 
     # Act — não deve levantar exceção
     orcamento_item_service_com_insumo._explodir_insumos(item, orcamento, "SINAPI", "sp")
 
     # Assert — nenhuma chamada ao insumo_repo após a falha
     insumo_repo_mock.criar_batch.assert_not_called()
+
+
+@pytest.mark.unit
+def test_explodir_insumos_usa_preco_de_insumo_precos(
+    orcamento_item_service_com_insumo,
+    item_repo_mock,
+    insumo_repo_mock,
+):
+    """Filho que é insumo tem preço em insumo_precos; buscar_preco (composições) nem é consultado."""
+    item = {"id": "item-1", "codigo_composicao": "1234", "quantidade": 2.0}
+    orcamento = {"base_referencia": "01/2026", "tipo_composicao": "Sem Desoneração"}
+    item_repo_mock.buscar_filhos_composicao_com_fallback.return_value = [
+        {"codigo_filho": "101", "quantidade_coeficiente": 1.5, "descricao_filho": "Areia", "unidade_filho": "M3"}
+    ]
+    item_repo_mock.buscar_precos_insumos_lote.return_value = {"101": 40.0}
+
+    orcamento_item_service_com_insumo._explodir_insumos(item, orcamento, "SINAPI", "ce")
+
+    linha = insumo_repo_mock.criar_batch.call_args[0][0][0]
+    assert linha["preco_unitario_base"] == 40.0
+    assert linha["total"] == pytest.approx(120.0)  # 1.5 * 2.0 * 40
+    item_repo_mock.buscar_preco.assert_not_called()
+
+
+@pytest.mark.unit
+def test_explodir_insumos_filho_composicao_cai_em_buscar_preco(
+    orcamento_item_service_com_insumo,
+    item_repo_mock,
+    insumo_repo_mock,
+):
+    """Filho que é sub-composição não está em insumo_precos: usa o preço de composicao_estados."""
+    item = {"id": "item-1", "codigo_composicao": "1234", "quantidade": 1.0}
+    orcamento = {"base_referencia": "01/2026", "tipo_composicao": "Sem Desoneração"}
+    item_repo_mock.buscar_filhos_composicao_com_fallback.return_value = [
+        {"codigo_filho": "88309", "quantidade_coeficiente": 2.0, "descricao_filho": "Pedreiro", "unidade_filho": "H"}
+    ]
+    item_repo_mock.buscar_precos_insumos_lote.return_value = {}
+    item_repo_mock.buscar_preco.return_value = 25.0
+
+    orcamento_item_service_com_insumo._explodir_insumos(item, orcamento, "SINAPI", "ce")
+
+    linha = insumo_repo_mock.criar_batch.call_args[0][0][0]
+    assert linha["total"] == pytest.approx(50.0)

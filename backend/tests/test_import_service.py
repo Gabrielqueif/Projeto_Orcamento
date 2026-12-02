@@ -87,3 +87,29 @@ def test_process_import_file_parser_error_propaga_value_error(sinapi_excel_conte
         with pytest.raises(ValueError, match="Erro no processamento"):
             process_import_file(sinapi_excel_content, mock_repo, source_type="SINAPI")
 
+
+
+@pytest.mark.unit
+def test_process_import_file_sem_analitico_devolve_aviso(sinapi_excel_content: bytes):
+    """Sem relações analíticas gravadas, a resposta avisa que Curva ABC/insumos ficarão vazios."""
+    mock_repo = MagicMock()
+    mock_repo.upsert_batch_composicoes.return_value = 1
+    mock_repo.upsert_batch_estados.return_value = 1
+    mock_repo.upsert_batch_composicao_itens.return_value = 0
+
+    resultado = process_import_file(sinapi_excel_content, mock_repo, source_type="SINAPI")
+
+    assert any("analítica" in a for a in resultado["avisos"])
+
+
+@pytest.mark.unit
+def test_process_import_file_recusa_mes_de_referencia_ilegivel(sinapi_excel_content: bytes):
+    """Mês "UNKNOWN" gravaria dados órfãos: a importação é recusada antes de escrever."""
+    mock_repo = MagicMock()
+    meta = MagicMock(mes_referencia="UNKNOWN")
+
+    with patch("app.modules.importacao.services.import_service.extract_metadata", return_value=meta):
+        with pytest.raises(ValueError, match="mês de referência"):
+            process_import_file(sinapi_excel_content, mock_repo, source_type="SINAPI")
+
+    mock_repo.upsert_batch_composicoes.assert_not_called()

@@ -21,6 +21,16 @@ jest.mock("@/lib/api/orcamentos", () => ({
       { id: "i2", codigo_composicao: "C2", descricao: "Reboco", quantidade: 20, unidade: "m2", preco_unitario: 5 },
     ])
   ),
+  getOrcamentoCurvaABC: jest.fn(() =>
+    Promise.resolve({
+      valor_total: 600,
+      resumo_classes: {},
+      insumos: [
+        { codigo_insumo: "I1", descricao: "Cimento", unidade: "kg", quantidade: 100, total: 400, porcentagem: 66, acumulado: 66, classe: "A" },
+        { codigo_insumo: "I2", descricao: "Areia", unidade: "m3", quantidade: 4, total: 200, porcentagem: 34, acumulado: 100, classe: "B" },
+      ],
+    })
+  ),
 }));
 
 jest.mock("@/lib/api/almoxarifado", () => ({
@@ -36,6 +46,9 @@ jest.mock("@/lib/api/almoxarifado", () => ({
 
 import AlmoxarifadoPage from "@/app/(dashboard)/empreendimentos/obra/[id]/almoxarifado/page";
 import { criarInsumo, registrarLocacao } from "@/lib/api/almoxarifado";
+import { getOrcamentoCurvaABC } from "@/lib/api/orcamentos";
+
+beforeEach(() => jest.clearAllMocks());
 
 it("não cria dados fictícios e importa os insumos do orçamento zerados", async () => {
   render(<AlmoxarifadoPage />);
@@ -47,10 +60,22 @@ it("não cria dados fictícios e importa os insumos do orçamento zerados", asyn
   fireEvent.click(screen.getByRole("button", { name: "Importar insumos do orçamento" }));
 
   await waitFor(() => expect(criarInsumo).toHaveBeenCalledTimes(2));
+  // Insumos da Curva ABC, com preço unitário = total / quantidade (não os serviços, que vinham a R$ 0).
   expect(criarInsumo).toHaveBeenCalledWith(
     "1",
-    expect.objectContaining({ codigo_insumo: "C1", quantidade_atual: 0, quantidade_minima: 0 })
+    expect.objectContaining({ codigo_insumo: "I1", quantidade_atual: 0, quantidade_minima: 0, preco_unitario: 4 })
   );
+  expect(criarInsumo).toHaveBeenCalledWith("1", expect.objectContaining({ codigo_insumo: "I2", preco_unitario: 50 }));
   expect(registrarLocacao).not.toHaveBeenCalled();
-  expect((await screen.findAllByText("Alvenaria")).length).toBeGreaterThan(0);
+  expect((await screen.findAllByText("Cimento")).length).toBeGreaterThan(0);
+});
+
+it("avisa em vez de criar linhas zeradas quando o orçamento não tem insumos detalhados", async () => {
+  (getOrcamentoCurvaABC as jest.Mock).mockResolvedValueOnce({ valor_total: 0, insumos: [], resumo_classes: {} });
+  render(<AlmoxarifadoPage />);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Importar insumos do orçamento" }));
+
+  expect(await screen.findByText(/falta a base SINAPI analítica/)).toBeInTheDocument();
+  expect(criarInsumo).not.toHaveBeenCalled();
 });
