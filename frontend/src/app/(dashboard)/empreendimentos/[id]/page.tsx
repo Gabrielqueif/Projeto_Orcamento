@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { parseData } from "@/lib/date";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -40,8 +41,8 @@ type TabType = "planilha" | "abc" | "cronograma" | "anexos";
 
 // Prazo total = do início da primeira etapa ao fim da última (inclusive), conforme o cronograma
 const calcularDiasExecucao = (etapas: Etapa[]): number | null => {
-  const inicios = etapas.filter((e) => e.data_inicio).map((e) => new Date(e.data_inicio as string).getTime());
-  const fins = etapas.filter((e) => e.data_fim).map((e) => new Date(e.data_fim as string).getTime());
+  const inicios = etapas.filter((e) => e.data_inicio).map((e) => parseData(e.data_inicio as string).getTime());
+  const fins = etapas.filter((e) => e.data_fim).map((e) => parseData(e.data_fim as string).getTime());
   if (inicios.length === 0 || fins.length === 0) return null;
   const dias = Math.round((Math.max(...fins) - Math.min(...inicios)) / 86400000) + 1;
   return dias > 0 ? dias : null;

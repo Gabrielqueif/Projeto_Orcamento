@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { hojeLocal } from "@/lib/date";
 import { Camera, Cloud, CloudRain, Image as ImageIcon, Sun, X } from "@phosphor-icons/react";
 import { useToast } from "@/components/common/toast";
 import { EfetivoPorFuncao, totalDoEfetivo } from "@/components/diario/DiarioFormModal";
@@ -30,10 +31,7 @@ const CLIMAS: { valor: Clima; rotulo: string; Icone: typeof Sun }[] = [
   { valor: "CHUVA", rotulo: "Chuva", Icone: CloudRain },
 ];
 
-export function hojeLocal(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+export { hojeLocal };
 
 interface Props {
   obraId: string;

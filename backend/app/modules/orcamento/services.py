@@ -9,6 +9,7 @@ from app.modules.orcamento.bdi import BDIConfig, calcular_bdi_tcu, determinar_ti
 from app.modules.orcamento.repositories import InsumoRepository, OrcamentoItemRepository, OrcamentoRepository
 from app.modules.orcamento.schemas import OrcamentoCreate, OrcamentoItemCreate, OrcamentoItemUpdate, OrcamentoUpdate
 from core.exceptions import ConflitoError, NaoEncontradoError
+from core.tempo import hoje
 
 logger = logging.getLogger("projeto_orcamento")
 
@@ -377,7 +378,7 @@ class OrcamentoService:
             except Exception:
                 return None
 
-        orcamento_date = parse_date(orcamento.get("data")) or date.today()
+        orcamento_date = parse_date(orcamento.get("data")) or hoje()
 
         desembolsos_mensais = {}
         etapas_ativas_no_mes = {}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { hojeLocal } from "@/lib/date";
 import { Camera, Cloud, CloudRain, Image as ImageIcon, Sun, X } from "@phosphor-icons/react";
 import { useToast } from "@/components/common/toast";
 import { getCargos, type Cargo } from "@/lib/api/cargos";
@@ -27,13 +28,6 @@ const CLIMAS: { valor: Clima; rotulo: string; Icone: typeof Sun }[] = [
   { valor: "NUBLADO", rotulo: "Nublado", Icone: Cloud },
   { valor: "CHUVA", rotulo: "Chuva", Icone: CloudRain },
 ];
-
-function hojeLocal(): string {
-  const d = new Date();
-  const mes = String(d.getMonth() + 1).padStart(2, "0");
-  const dia = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mes}-${dia}`;
-}
 
 // Teto por função: o backend recusa linhas acima de 10000 pessoas.
 const MAX_POR_FUNCAO = 10000;

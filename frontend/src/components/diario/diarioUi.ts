@@ -1,4 +1,5 @@
 import { Cloud, CloudRain, Sun } from "@phosphor-icons/react";
+import { parseData } from "@/lib/date";
 import type { Clima, StatusDiario } from "@/lib/api/diario";
 
 /** Rótulo e ícone de cada clima, usados na lista da página do diário e no card da obra. */
@@ -14,11 +15,7 @@ export const STATUS_ESTILO: Record<StatusDiario, { rotulo: string; classe: strin
   APROVADO: { rotulo: "Aprovado", classe: "gp-ok" },
 };
 
-/** Data "AAAA-MM-DD" como data local, sem o deslocamento de fuso do `new Date(iso)`. */
-export function parseData(iso: string): Date {
-  const [ano, mes, dia] = iso.split("-").map(Number);
-  return new Date(ano, mes - 1, dia);
-}
+export { parseData };
 
 export function formatarData(iso: string): string {
   return parseData(iso)

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { parseData } from "@/lib/date";
 import Link from "next/link";
 import { Calendar, Info } from "@phosphor-icons/react";
 import { getEtapas, updateEtapa, type Etapa } from "@/lib/api/orcamentos";
@@ -70,7 +71,7 @@ export function CronogramaPrazosView({ orcamentoId: id }: { orcamentoId: string 
   // --- Lógica do Gráfico de Gantt ---
   // Encontrar data mínima e máxima para a escala
   const datasSalgas = etapas
-    .flatMap(e => [e.data_inicio ? new Date(e.data_inicio).getTime() : null, e.data_fim ? new Date(e.data_fim).getTime() : null])
+    .flatMap(e => [e.data_inicio ? parseData(e.data_inicio).getTime() : null, e.data_fim ? parseData(e.data_fim).getTime() : null])
     .filter((d): d is number => d !== null);
 
   const tempoMinimo = datasSalgas.length > 0 ? Math.min(...datasSalgas) : new Date().getTime();
@@ -200,8 +201,8 @@ export function CronogramaPrazosView({ orcamentoId: id }: { orcamentoId: string 
                       if (!etapa.data_inicio || !etapa.data_fim) {
                         return <div key={etapa.id} style={{ height: ALTURA_LINHA, boxSizing: "border-box", borderBottom: "1px dashed #CBD5E1", display: "flex", alignItems: "center", padding: "0 22px", fontSize: 13, color: "#475569" }}>Aguardando definição de datas</div>;
                       }
-                      const inicioMs = new Date(etapa.data_inicio).getTime();
-                      const fimMs = new Date(etapa.data_fim).getTime();
+                      const inicioMs = parseData(etapa.data_inicio).getTime();
+                      const fimMs = parseData(etapa.data_fim).getTime();
                       const left = ((inicioMs - escalaMinima) / duracaoTotalMs) * 100;
                       const width = Math.max(((fimMs - inicioMs) / duracaoTotalMs) * 100, 1); // ao menos 1% para ficar visível
                       // Barra estreita demais para o nome: o nome vai à direita da barra, sem cortar

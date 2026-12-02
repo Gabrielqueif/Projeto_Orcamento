@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { hojeLocal } from "@/lib/date";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CircleNotch, ArrowRight } from "@phosphor-icons/react";
@@ -160,7 +161,7 @@ export default function NovoOrcamentoPage() {
       const orcamentoData = {
         nome,
         cliente,
-        data: new Date().toISOString().split("T")[0],
+        data: hojeLocal(),
         base_referencia: mesesSelecionados.join(",") || baseReferencia,
         tipo_composicao: tipoComposicao,
         estado: estado.toUpperCase(),
